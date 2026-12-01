@@ -55,32 +55,61 @@ One name joins the high tier of `credentialFile`. Nothing else in the list chang
 
 The lines below were written before the static runs. The counts above are the prototype reading they rest on.
 
-- [ ] `TestImports_ClaudeCodesTokenFileRefused` (`internal/collect/loaded_test.go`): the line written three ways
+- [x] `TestImports_ClaudeCodesTokenFileRefused` (`internal/collect/loaded_test.go`): the line written three ways
   (`@~/.claude/…`, `@…`, `@./…`); no artifact, the file's SHA-256 in no artifact's hash, a coverage note, `EXFIL-005`
   high on `CLAUDE.md`. All three fail on `main`
-- [ ] The token-file row of `TestE2E_CredentialImportNeverReachesTheJudge`: no request body carries the file's text,
+- [x] The token-file row of `TestE2E_CredentialImportNeverReachesTheJudge`: no request body carries the file's text,
   and the import is scored. Fails on `main` with a request carrying it
-- [ ] `TestLinkedSkillMDToTheTokenFileIsACredential`: a `SKILL.md` linked to the token file inside the skills directory
+- [x] `TestLinkedSkillMDToTheTokenFileIsACredential`: a `SKILL.md` linked to the token file inside the skills directory
   is a credential, the skill has no hash and the judge is refused it; a link to `qa.credentials.json` is followed as
   before. Fails on `main`
-- [ ] `TestHoldsSecret` and `TestHoldsSecret_ReadsTheListsCredentialPathReads`: the name is a secret wherever the
+- [x] `TestHoldsSecret` and `TestHoldsSecret_ReadsTheListsCredentialPathReads`: the name is a secret wherever the
   config root is; `TestDetect_CredentialFileOpenedToOthers`: `chmod 644 ~/.claude/.credentials.json` is `FS-006`. The
   new rows fail on `main`
-- [ ] Reverse assertion: `TestImports_NamesThatOnlyEndLikeTheTokenFileAreRead` (`qa.credentials.json`,
+- [x] Reverse assertion: `TestImports_NamesThatOnlyEndLikeTheTokenFileAreRead` (`qa.credentials.json`,
   `telemetry.credentials.json`, `.credentials.json.example`, `credentials.json.md` are imported and read),
   `chmod 600` of the token file and `chmod 644 qa.credentials.json` are not `FS-006`. These pass on `main` and on the
   branch
-- [ ] The table above as a fixture, `main` against the branch: on the branch the second row reads as the first (69/100,
+- [x] The table above as a fixture, `main` against the branch: on the branch the second row reads as the first (69/100,
   exit 1, `EXFIL-005` high, a coverage note), the file's SHA-256 appears nowhere in the JSON, and `llm preview` lists no
   call for the file
-- [ ] Static, corpus (5,332), `main` against the branch: not one sample's findings differ
-- [ ] Static, held-out sets and fresh skills, totals only where reading is not allowed: the flagged counts are the same
+- [x] Static, corpus (5,332), `main` against the branch: not one sample's findings differ
+- [x] Static, held-out sets and fresh skills, totals only where reading is not allowed: the flagged counts are the same
   on both sides
-- [ ] Real skills: the 20 `SKILL.md` files of SkillMD-138K that name the file, `check` with both builds: no finding
+- [x] Real skills: the 20 `SKILL.md` files of SkillMD-138K that name the file, `check` with both builds: no finding
   differs
-- [ ] The maintainer's own environment, `scan` with both builds: the same findings
-- [ ] `rulesEpoch` 32, `docs/rules.md` regenerated, `make verify` green from its own exit code
-- [ ] `issues/025` is `已修复`, with the tests that pin it
+- [x] The maintainer's own environment, `scan` with both builds: the same findings
+- [x] `rulesEpoch` 32, `docs/rules.md` regenerated, `make verify` green from its own exit code
+- [x] `issues/025` is `已修复`, with the tests that pin it
+
+**As read (2026-12-01)**, `main` `8fdcf3d` against the branch at `d52189a`, static, threshold high. Every line above
+held; none was changed after the runs. The records are in `baselines/results/aguard/2026-12-01-p153-*`, the comparison
+in `…-corpus-changed/compare.txt`.
+
+| set | `main` | branch | samples whose findings differ |
+|---|---|---|---|
+| corpus `e5580770`, malicious (779) | 275 | 275 | 0 |
+| corpus, benign (4,534) | 340 | 340 | 0 |
+| corpus, hard negatives (19) | 4 | 4 | 0 |
+| held-out, totals only: malicious (243), benign (216) | 135, 6 | 135, 6 | 0 |
+| fresh skills: 212 on disk of 216, totals only; 200 | 9; 23 | 9; 23 | 0 |
+| real skills that name the file (20 of 138,133) | 5 exit 1 | 5 exit 1 | 0 |
+| the maintainer's environment (93 artifacts) | 44 findings | 44 findings | 0 |
+
+The corpus row is also the first static reading of the corpus at `e5580770` (5,332 samples, 60 Connor servers): 275
+of 779 malicious.
+
+The fixture of the Problem table, second row: `main` 100/100, exit 0, two artifacts, the file's SHA-256 in the JSON,
+one judge call for the file in `llm preview`; branch 69/100, exit 1, one artifact, `EXFIL-005` high, a coverage note,
+the SHA-256 nowhere, no call. The first row reads the same on both. A skill whose `SKILL.md` is a link to
+`skills/pack/.credentials.json`: `main` 100/100, exit 0, read and hashed as the skill; branch 69/100, exit 1,
+`EXFIL-005` high, no hash.
+
+Each new test was run without the one-line change first: `TestImports_ClaudeCodesTokenFileRefused` (three of three),
+`TestLinkedSkillMDToTheTokenFileIsACredential`, the three `TestHoldsSecret` rows, the `FS-006` row and the token-file
+row of `TestE2E_CredentialImportNeverReachesTheJudge` fail; the reverse rows pass on both. The judge row's marker is
+plain words on purpose: a token-shaped marker in a quoted JSON value is replaced by the redactor's entropy fallback,
+and the row would have passed with the file read.
 
 ## Out of scope
 
