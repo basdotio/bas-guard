@@ -298,8 +298,8 @@ All asked at once. Each has a recommended answer.
 ## Done
 
 ```
-Merged: PR #179 (find the date and the sha with git log --grep P-152 after the merge)
-Released: pending
+Merged: PR #179 (2026-11-26; find the sha with git log --grep P-152)
+Released: v0.41.0
 Evidence: internal/detect/setupsteps.go: FS-006 reads a chmod's mode (opensToOthers) and asks collect.HoldsSecret of each path of the line; internal/collect/reach.go: HoldsSecret answers from credentialFile and sensitiveDirs, the two lists CredentialPath reads; internal/detect/rules_data.go: FS-007 (rewriteStartup, startupEnd); internal/detect/shape.go: registryRE reads (extra-)index-url in four spellings, registryRedirects judges every target of a line, officialRegistries gains download.pytorch.org and pypi.nvidia.com; rulesEpoch 31, rules=342aff30ea65, 100 rule IDs
 Evidence: TestDetect_CredentialFileOpenedToOthers: 18 rows fire at high / dimension 9, 22 stay quiet (a tightening mode, the public files of .ssh, the directory, a .pem, the medium tier, a comment, bundled prose, a mode set from code); TestOpensToOthers: 38 modes; TestHoldsSecret and TestHoldsSecret_ReadsTheListsCredentialPathReads
 Evidence: TestDetect_StartupFileRewritten: 8 rows fire, 17 stay quiet (an append, tee -a, a backup beside the file, a drop-in under /etc/profile.d, stderr, an arrow, a block quote); TestDetect_StartupFileRewritten_LeavesTheAppendRuleAlone

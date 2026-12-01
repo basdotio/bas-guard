@@ -160,7 +160,7 @@ and the row would have passed with the file read.
 
 ```
 Merged: PR #180 (2026-12-01; find the sha with git log --grep P-153)
-Released: pending
+Released: v0.41.0
 Evidence: internal/collect/imports.go: credentialFile's high tier holds the whole name .credentials.json beside credentials.json; nothing else in the list changed. The same list answers CredentialPath (an @import, a linked SKILL.md) and HoldsSecret (FS-006's chmod target), so all three moved
 Evidence: TestImports_ClaudeCodesTokenFileRefused: the import written three ways (@~/.claude/…, @…, @./…): no artifact, the file's SHA-256 in no artifact's hash, a coverage note, EXFIL-005 high on CLAUDE.md. Run without the change: all three fail on all four assertions
 Evidence: TestE2E_CredentialImportNeverReachesTheJudge, token-file row: no request body carries the file's text and the import is scored. Run without the change: request 0 carries it. The row's marker is plain words: a token-shaped marker in a quoted JSON value is replaced by the redactor's entropy fallback, and the row would pass with the file read
