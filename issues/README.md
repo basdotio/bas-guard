@@ -33,7 +33,7 @@
 | [022](022-plugin-install-case-collision-macos.md) | macOS 上 CLI 装不上插件：插件名与 marketplace 名只差大小写（上游 bug） | 分发缺陷 | 高 | **已修复**（0.17.0 改名 `aguard`；上游 bug 仍在） |
 | [023](023-judge-asks-nothing-of-plugins-and-directories.md) | 判官对 plugin 整树和无法识别的目录一个问题都不问（`scan` 里插件的 skill/命令/子 agent 也不被判） | 覆盖缺口 | 中 | 部分修复（插件已做：子项各自采集、按种类判，P-044；隔离区已通报；普通目录未定） |
 | [024](024-symlinked-loaded-files-outside-root-unscored.md) | 软链到 root 外的 command、agent、rule、workflow、output style 只通报不计分 | 覆盖缺口 | 中 | 未修复 |
-| [025](025-credentials-json-not-a-credential.md) | `.credentials.json` 不被认作凭据：import Claude Code 自己的凭据文件会被读取 | 安全缺陷 | 中 | 未修复 |
+| [025](025-credentials-json-not-a-credential.md) | `.credentials.json` 不被认作凭据：import Claude Code 自己的凭据文件会被读取 | 安全缺陷 | 中 | **已修复**（P-153：带点的名字进了凭据名单的高档） |
 | [026](026-clean-undo-relative-skill-md-link.md) | `SKILL.md` 是相对软链的 skill 能被 clean 隔离，却撤销不了 | 功能缺陷 | 中 | 未修复 |
 | [027](027-judge-label-redacts-hyphenated-names.md) | 长连字符 skill 名字被高熵兜底规则当成密钥：判官说明里两个不同的 skill 都叫 `skill:<REDACTED>` | 报告缺陷 | 低 | **已修复**（P-085：标签不再过 `Redact`） |
 | [028](028-server-declared-remote-execution-rejected.md) | 服务器趟的 remote-execution 在"工具自己声明了执行"时降档:实测否决(恶意 -10、良性 -2) | 检测精度 | — | **不规划**(前提实测不成立)|

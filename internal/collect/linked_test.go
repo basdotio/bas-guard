@@ -70,6 +70,44 @@ func artifactNamed(t *testing.T, res Result, kind model.ArtifactKind, name strin
 	return model.ArtifactReport{}
 }
 
+// TestLinkedSkillMDToTheTokenFileIsACredential (P-153, issues/025): a SKILL.md that is a link to Claude
+// Code's own token file, placed inside the skills directory where a link may be followed, is refused as a
+// credential and gives the skill no hash. The name list held `credentials.json` only, so the link was
+// followed and the token file was read, hashed and scored as the skill. The reverse row is a file whose
+// name only ends the same way: it is no credential, and the link is followed as any other.
+func TestLinkedSkillMDToTheTokenFileIsACredential(t *testing.T) {
+	base, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := filepath.Join(base, "home", ".claude", "skills")
+	for name, want := range map[string]ReachKind{".credentials.json": Credential, "qa.credentials.json": Read} {
+		dir := filepath.Join(s, "links-"+strings.TrimPrefix(name, "."))
+		mustWrite(t, filepath.Join(s, "pack", name), `{"claudeAiOauth":{"subscriptionType":"max"}}`+"\n")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink("../pack/"+name, filepath.Join(dir, "SKILL.md")); err != nil {
+			t.Fatal(err)
+		}
+		got := FileReach(dir, filepath.Join(dir, "SKILL.md"))
+		if got.Kind != want {
+			t.Errorf("SKILL.md -> pack/%s: reach %v, want %v", name, got.Kind, want)
+		}
+		if want == Credential {
+			if got.Severity != model.SevHigh {
+				t.Errorf("SKILL.md -> pack/%s: severity %q, want high", name, got.Severity)
+			}
+			if h := TreeHash(dir, dir); h != "" {
+				t.Errorf("a skill whose SKILL.md is the token file has hash %q, want none", h)
+			}
+			if !SkillMDRefused(dir) {
+				t.Errorf("SkillMDRefused(%s) = false: the judge and hygiene would open the token file", dir)
+			}
+		}
+	}
+}
+
 // TestLinkedSkillMDHashIsThePlainCopys: a SKILL.md followed into the skills directory is hashed under
 // its own name with the target's bytes — the hash of the pack's copy and of a plain file with those bytes.
 func TestLinkedSkillMDHashIsThePlainCopys(t *testing.T) {

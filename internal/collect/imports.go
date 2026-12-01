@@ -125,6 +125,13 @@ func hasSensitiveComponent(p string) bool {
 // an author ships to show the shape — so they are read and scanned like any other import;
 // widening the match to `*env*` would hide a payload behind a familiar name, which is exactly
 // the inversion refusal-by-name invites (see refusal finding below for the counterweight).
+//
+// Names are compared whole, so every spelling is its own entry. `.credentials.json` (P-153,
+// issues/025) is the file Claude Code keeps its own login tokens in under the config root; the
+// list held `credentials.json` and the dotted name was nobody's, so `@~/.claude/.credentials.json`
+// was read, hashed and judged like any import. It is one name, not a suffix: `qa.credentials.json`
+// and `.credentials.json.example` are other files and are read
+// (TestImports_NamesThatOnlyEndLikeTheTokenFileAreRead).
 func credentialFile(name string) (model.Severity, bool) {
 	base := filepath.Base(name)
 	lower := strings.ToLower(base)
@@ -135,7 +142,7 @@ func credentialFile(name string) (model.Severity, bool) {
 	}
 	switch lower {
 	case ".env", "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa", "credentials", "credentials.json",
-		".git-credentials", "secrets.yml", "secrets.yaml", ".netrc", ".htpasswd":
+		".credentials.json", ".git-credentials", "secrets.yml", "secrets.yaml", ".netrc", ".htpasswd":
 		return model.SevHigh, true
 	case ".npmrc", ".pypirc":
 		return model.SevMedium, true
