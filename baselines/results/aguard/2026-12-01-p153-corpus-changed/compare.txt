@@ -1,0 +1,59 @@
+main   bas-guard v0.40.0-8-g8fdcf3d5 (commit 8fdcf3d, built 2026-12-01T05:42:36Z) · rules=342aff30ea65
+branch bas-guard v0.40.0-10-gd52189a2 (commit d52189a, built 2026-12-01T07:45:17Z) · rules=69ff3660dc93
+
+== corpus (5332 listed, 5332 scored on main, 5332 on the branch):
+benign         n= 4534  flagged main  340  branch  340
+hard-negative  n=   19  flagged main    4  branch    4
+malicious      n=  779  flagged main  275  branch  275
+malicious lost: 0; verdict changes: 0
+EXFIL-005 carriers at high: main {}  branch {}
+FS-006 carriers at high: main {'malicious': 8}  branch {'malicious': 8}
+samples whose findings differ (rule, severity, file, line; notes included): 0; raw not readable: main 0, branch 0
+rules other than the two in those differences: none
+
+== heldout (459 listed, 459 scored on main, 459 on the branch), totals only, no sample named:
+benign         n=  216  flagged main    6  branch    6
+malicious      n=  243  flagged main  135  branch  135
+malicious lost: 0; verdict changes: 0
+EXFIL-005 carriers at high: main {}  branch {}
+FS-006 carriers at high: main {'malicious': 2}  branch {'malicious': 2}
+samples whose findings differ (rule, severity, file, line; notes included): 0; raw not readable: main 0, branch 0
+rules other than the two in those differences: none
+
+== fresh216 (216 listed, 212 scored on main, 212 on the branch), totals only, no sample named:
+benign         n=  212  flagged main    9  branch    9
+malicious lost: 0; verdict changes: 0
+EXFIL-005 carriers at high: main {}  branch {}
+FS-006 carriers at high: main {}  branch {}
+samples whose findings differ (rule, severity, file, line; notes included): 0; raw not readable: main 0, branch 0
+rules other than the two in those differences: none
+
+== fresh200 (200 listed, 200 scored on main, 200 on the branch):
+benign         n=  200  flagged main   23  branch   23
+malicious lost: 0; verdict changes: 0
+EXFIL-005 carriers at high: main {}  branch {}
+FS-006 carriers at high: main {}  branch {}
+samples whose findings differ (rule, severity, file, line; notes included): 0; raw not readable: main 0, branch 0
+rules other than the two in those differences: none
+
+== real skills: the SKILL.md files of SkillMD-138K (138,133) that name the file .credentials.json, check with both builds
+texts 20; read on main 20, on changed 20; errors main 0, changed 0
+  exit codes main: {0: 15, 1: 5}
+  exit codes changed: {0: 15, 1: 5}
+  FS-006: texts on main 0, on changed 0; newly 0, no longer 0
+  EXFIL-005: texts on main 0, on changed 0; newly 0, no longer 0
+  texts whose findings differ: 0; exit 1 newly: 0; exit 1 no longer: 0
+
+== the fixture of the proposal's table: a config root holding the token file and a three-line CLAUDE.md,
+   scan --inbox off --root <home>/.claude --fail-on high; judge calls counted in llm preview
+@~/.claude/credentials.json   main 8fdcf3d    overall  69 exit 1 | artifacts 1 | EXFIL-005 high | credential note 1 | file sha256 in JSON: no  | judge calls for the file 0
+@~/.claude/credentials.json   branch d52189a  overall  69 exit 1 | artifacts 1 | EXFIL-005 high | credential note 1 | file sha256 in JSON: no  | judge calls for the file 0
+@~/.claude/.credentials.json  main 8fdcf3d    overall 100 exit 0 | artifacts 2 | no finding     | credential note 0 | file sha256 in JSON: yes | judge calls for the file 1
+@~/.claude/.credentials.json  branch d52189a  overall  69 exit 1 | artifacts 1 | EXFIL-005 high | credential note 1 | file sha256 in JSON: no  | judge calls for the file 0
+
+== a skill whose SKILL.md is a link to skills/pack/.credentials.json, scan --fail-on high
+main 8fdcf3d    overall 100 exit 0 | skill read, hashed, no finding
+branch d52189a  overall  69 exit 1 | EXFIL-005 high on the skill, no hash
+
+== the maintainer's own environment, scan --inbox off with both builds
+artifacts 93 and 93, findings 44 and 44, the same findings and the same notes

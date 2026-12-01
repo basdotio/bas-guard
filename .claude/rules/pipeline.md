@@ -148,7 +148,7 @@ collect  → detect → permcheck → reputation → ignore/baseline → judge(�
   里一行 `@~/.env` 以前会让扫描器读它、把 `.env` 的真实 sha256 当第二个 artifact 的 Hash 发布进报告、按脚本跑全部规则、开 `--llm`
   时整个内容出网,而 notes 为空、总分 100。破的不是不变量 #3(Redact 照常跑了),是**"决定去读"**:一个自称 best-effort 的脱敏器被
   抬成了用户真实 secret 的最后一道防线。现在除了原有的目录名单(`.ssh`/`.aws`/…),按**文件名**也拒:`credentialFile` 分两档,
-  high 是只装 secret 的名字(`.env`、`.env.*`、`id_rsa` 等私钥、`credentials`、`*.key/*.p12/*.pfx`…),medium 是常只装配置的
+  high 是只装 secret 的名字(`.env`、`.env.*`、`id_rsa` 等私钥、`credentials`、`.credentials.json`(Claude Code 自己存登录令牌的文件,P-153:名字按整名比,名单里只有不带点的那个,所以它以前照读照发;**是一个名字不是后缀**,`qa.credentials.json`、`.credentials.json.example` 照读)、`*.key/*.p12/*.pfx`…),medium 是常只装配置的
   (`*.pem`、`.npmrc`、`.pypirc`、经 `.config` 的路径)。`.env.example/.sample/.template/.dist` **不是凭据,照读照扫**——放宽成 `*env*`
   等于送攻击者一个藏 payload 的文件名,`TestImports_BenignEnvSiblingIsStillScanned` 钉着这个方向。拒绝的东西**不创建 artifact**
   (所以没有哈希、判官拿不到),出一条 `COV-000`(high)**加**一条计分 `EXFIL-005`(维度 3)挂在**导入它的文件**上——照 `HOOK-002`

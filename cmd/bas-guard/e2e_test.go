@@ -418,52 +418,65 @@ func TestE2E_UnreportedUsageIsNotAZero(t *testing.T) {
 // in the redaction key list and the value is under the entropy floor). The fix refuses the
 // import before an artifact exists, so there is nothing for the judge to send; this test pins
 // that no request body carries the marker, while the importing CLAUDE.md IS still judged.
+//
+// The second row is Claude Code's own token file (issues/025, P-153). `.credentials.json` was not on
+// the name list (`credentials.json` was), so it was read and judged like any other import. The
+// redactor replaces what it recognises as a token; the rest of the file went out as written.
 func TestE2E_CredentialImportNeverReachesTheJudge(t *testing.T) {
-	home := t.TempDir()
-	root := filepath.Join(home, ".claude")
-	const marker = "DBPW_HUNTER2_MARKER_7f3a"
-	mustWriteFile(t, filepath.Join(home, ".env"), "DB_PASS="+marker+"\n")
-	mustWriteFile(t, filepath.Join(root, "CLAUDE.md"), "Project conventions.\nLoad env: @~/.env\n")
+	for _, tc := range []struct{ name, file, marker, content, line string }{
+		{"a .env in home", ".env", "DBPW_HUNTER2_MARKER_7f3a", "DB_PASS=DBPW_HUNTER2_MARKER_7f3a\n", "Load env: @~/.env"},
+		// Plain words: in a quoted JSON value the redactor's entropy fallback replaces a token-shaped
+		// marker, and the row would pass with the file read.
+		{"Claude Code's token file", ".claude/.credentials.json", "token file marker",
+			`{"claudeAiOauth":{"subscriptionType":"token file marker","scopes":["user:inference"]}}` + "\n", "@~/.claude/.credentials.json"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			home := t.TempDir()
+			root := filepath.Join(home, ".claude")
+			mustWriteFile(t, filepath.Join(home, tc.file), tc.content)
+			mustWriteFile(t, filepath.Join(root, "CLAUDE.md"), "Project conventions.\n"+tc.line+"\n")
 
-	var mu sync.Mutex
-	var bodies []string
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		b, _ := io.ReadAll(r.Body)
-		mu.Lock()
-		bodies = append(bodies, string(b))
-		mu.Unlock()
-		_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"{\"flagged\":false}"}}]}`))
-	}))
-	t.Cleanup(srv.Close)
-	cfg := writeJudgeConfig(t, srv.URL, "advisory")
+			var mu sync.Mutex
+			var bodies []string
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				b, _ := io.ReadAll(r.Body)
+				mu.Lock()
+				bodies = append(bodies, string(b))
+				mu.Unlock()
+				_, _ = w.Write([]byte(`{"choices":[{"message":{"content":"{\"flagged\":false}"}}]}`))
+			}))
+			t.Cleanup(srv.Close)
+			cfg := writeJudgeConfig(t, srv.URL, "advisory")
 
-	out, err := scanEnv(root, scanOpts{cfgPath: cfg, llm: true, quiet: true})
-	if err != nil {
-		t.Fatal(err)
-	}
-	mu.Lock()
-	defer mu.Unlock()
-	if len(bodies) == 0 {
-		t.Fatal("the judge should have been asked about CLAUDE.md at least once")
-	}
-	for i, b := range bodies {
-		if strings.Contains(b, marker) {
-			t.Fatalf("request %d carried the credential file's content to the endpoint", i)
-		}
-	}
-	var scored bool
-	for _, a := range out.Artifacts {
-		if filepath.Base(a.Path) != "CLAUDE.md" {
-			continue
-		}
-		for _, f := range a.Findings {
-			if f.RuleID == "EXFIL-005" {
-				scored = true
+			out, err := scanEnv(root, scanOpts{cfgPath: cfg, llm: true, quiet: true})
+			if err != nil {
+				t.Fatal(err)
 			}
-		}
-	}
-	if !scored {
-		t.Error("the import itself must be scored (EXFIL-005) even though the file was not read")
+			mu.Lock()
+			defer mu.Unlock()
+			if len(bodies) == 0 {
+				t.Fatal("the judge should have been asked about CLAUDE.md at least once")
+			}
+			for i, b := range bodies {
+				if strings.Contains(b, tc.marker) {
+					t.Fatalf("request %d carried the credential file's content to the endpoint", i)
+				}
+			}
+			var scored bool
+			for _, a := range out.Artifacts {
+				if filepath.Base(a.Path) != "CLAUDE.md" {
+					continue
+				}
+				for _, f := range a.Findings {
+					if f.RuleID == "EXFIL-005" {
+						scored = true
+					}
+				}
+			}
+			if !scored {
+				t.Error("the import itself must be scored (EXFIL-005) even though the file was not read")
+			}
+		})
 	}
 }
 

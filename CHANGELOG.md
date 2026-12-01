@@ -14,6 +14,17 @@ and CI check both halves (`hack/changelog-check`, P-141).
 
 ## Unreleased
 
+- **An import of Claude Code's own token file is refused and reported, not read** (P-153, #180, @jasonqindev, 2026-12-01). A
+  `CLAUDE.md` with the line `@~/.claude/.credentials.json` made the scan read the file Claude Code keeps its login
+  tokens in, print the file's SHA-256 in the report as an artifact's hash and, with `--llm`, send its text to the judge
+  (what the redactor recognises as a token replaced, the rest as written), with no finding and a score of 100: the
+  list of credential names held `credentials.json` and not the dotted name. The import is now refused like `@~/.env`:
+  no artifact, no hash, nothing for the judge, a coverage note, and `EXFIL-005` at high on the file that wrote the
+  line. A skill whose `SKILL.md` is a symlink to the file is refused the same way, and a `chmod` that gives other users
+  read on it is `FS-006`. Only that name: `qa.credentials.json`, `.credentials.json.example` and the like are read as
+  before, and a file of this name inside a skill's or plugin's own tree is still read with the tree. A gate that passed
+  can fail on a configuration that imports the file. Reports carry a new `rules_version`.
+
 - **Three setup steps a skill writes in plain text are reported: a credential file made readable by other users, pip's
   second index on an unknown host, and a shell startup file replaced** (P-152, #179, @jasonqindev, 2026-11-26). A skill, a
   script or a document the skill names could tell the agent to run `chmod 0644 /root/.netrc`, to write
