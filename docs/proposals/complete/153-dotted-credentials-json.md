@@ -151,6 +151,28 @@ and the row would have passed with the file read.
 2. **Which tier?** Recommended: **high**, beside `credentials.json`. The file holds tokens and nothing else. High is
    also what makes it a secret for `FS-006`; counted on 138,133 real skills that adds no report (two `chmod` it, both to
    `600`).
+   **Decided (2026-12-01)**: high. The maintainer was shown it as implemented and said to merge ("合 180").
 3. **issues/029 in the same change?** Recommended: **no.** Another cause, an undecided direction, and nothing in the
    corpus to measure it on.
    **Decided (2026-12-01)**: no; it stays its own issue.
+
+## Done
+
+```
+Merged: PR #180 (2026-12-01; find the sha with git log --grep P-153)
+Released: pending
+Evidence: internal/collect/imports.go: credentialFile's high tier holds the whole name .credentials.json beside credentials.json; nothing else in the list changed. The same list answers CredentialPath (an @import, a linked SKILL.md) and HoldsSecret (FS-006's chmod target), so all three moved
+Evidence: TestImports_ClaudeCodesTokenFileRefused: the import written three ways (@~/.claude/…, @…, @./…): no artifact, the file's SHA-256 in no artifact's hash, a coverage note, EXFIL-005 high on CLAUDE.md. Run without the change: all three fail on all four assertions
+Evidence: TestE2E_CredentialImportNeverReachesTheJudge, token-file row: no request body carries the file's text and the import is scored. Run without the change: request 0 carries it. The row's marker is plain words: a token-shaped marker in a quoted JSON value is replaced by the redactor's entropy fallback, and the row would pass with the file read
+Evidence: TestLinkedSkillMDToTheTokenFileIsACredential: a SKILL.md linked to skills/pack/.credentials.json reads Credential, high, the skill has no hash and SkillMDRefused is true; a link to qa.credentials.json is followed. Run without the change: reach Read, a hash, not refused
+Evidence: TestHoldsSecret (three rows true, two rows false), TestHoldsSecret_ReadsTheListsCredentialPathReads (the name in the list of names), TestDetect_CredentialFileOpenedToOthers (chmod 644 of the token file is FS-006; chmod 600 of it and chmod 644 qa.credentials.json are not). The fire rows fail without the change
+Evidence: reverse, TestImports_NamesThatOnlyEndLikeTheTokenFileAreRead: qa.credentials.json, telemetry.credentials.json, .credentials.json.example and credentials.json.md are imported and read, with no credential note; passes with and without the change
+Evidence: the Problem table as a fixture, main 8fdcf3d against the branch d52189a, scan --inbox off --root <home>/.claude --fail-on high: @~/.claude/.credentials.json 100/100 exit 0, two artifacts, the file's SHA-256 in the JSON, one judge call for the file in llm preview -> 69/100 exit 1, one artifact, EXFIL-005 high, a coverage note, the SHA-256 nowhere, no call; @~/.claude/credentials.json 69/100 exit 1 on both
+Evidence: a skill whose SKILL.md is a link to skills/pack/.credentials.json: main 100/100 exit 0, read and hashed as the skill; branch 69/100 exit 1, EXFIL-005 high, no hash
+Evidence: static, threshold high, main 8fdcf3d against d52189a: corpus e5580770 malicious 275 -> 275 of 779, benign 340 -> 340 of 4,534, hard negatives 4 -> 4 of 19; held-out, totals only, malicious 135 of 243 and benign 6 of 216 on both; fresh skills 9 of 212 and 23 of 200 on both. No finding of any sample differs on any set (baselines/results/aguard/2026-12-01-p153-*, compare.txt in -corpus-changed)
+Evidence: the corpus rows are the first static reading of the corpus at e5580770 (5,332 samples, 60 Connor servers)
+Evidence: real skills: of the 138,133 SKILL.md files of SkillMD-138K, 20 name the file; check with both builds, 5 exit 1 on both and no finding differs. The maintainer's environment, scan --inbox off: 93 artifacts, 44 findings, the same on both
+Evidence: counted before the change: no corpus file is named .credentials.json and no line names it (qa.credentials.json and telemetry.credentials.json are what a substring search finds); the corpus's 32 instruction files hold 8 import lines, none of a credential
+Evidence: issues/025 is 已修复, with the tests that pin it; issues/029 is untouched
+Evidence: rulesEpoch 32; docs/rules.md regenerated; make verify: all gates passed; CI on the pull request: build-test and changelog passed
+```

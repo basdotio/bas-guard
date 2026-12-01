@@ -29,7 +29,7 @@ and CI check both halves (`hack/changelog-check`, P-141).
   keeps its weight. A gate that passed can fail on a skill written either way; on 138,133 real `SKILL.md` files none
   becomes blocked. Reports carry a new `rules_version`.
 
-- **An import of Claude Code's own token file is refused and reported, not read** (P-153, @jasonqindev, 2026-12-01). A
+- **An import of Claude Code's own token file is refused and reported, not read** (P-153, #180, @jasonqindev, 2026-12-01). A
   `CLAUDE.md` with the line `@~/.claude/.credentials.json` made the scan read the file Claude Code keeps its login
   tokens in, print the file's SHA-256 in the report as an artifact's hash and, with `--llm`, send its text to the judge
   (what the redactor recognises as a token replaced, the rest as written), with no finding and a score of 100: the
