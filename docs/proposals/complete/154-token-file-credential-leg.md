@@ -180,7 +180,7 @@ measured cost, and said to merge ("合 181").
 
 ```
 Merged: PR #181 (2026-12-01; find the sha with git log --grep P-154)
-Released: pending
+Released: v0.41.0
 Evidence: internal/detect/rules_data.go: agentTokenFileRE names .credentials.json whole (not preceded or followed by a word character, a dot or a hyphen) and is one more alternative of credentialLine, so the rules' chain and both of the judge's chain readings see it; credentialStoreLine is credFileRE, walletStoreRE and agentTokenFileRE, and not credReadFileRE or the environment legs
 Evidence: internal/detect/detect.go: chain.credStore is set in observe when a credential line is a store line, and destConsistent answers false when it is set; the loopback downgrade is decided before it and is not touched
 Evidence: internal/detect/destination.go: overreachRE gains the same whole name; CredentialGoesHomeAcross refuses when any file read a store and something is sent off the machine; CredentialGoesHome moves through destConsistent
