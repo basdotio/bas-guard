@@ -3,7 +3,7 @@
 
 - **Source**: found while P-153 was measured (2026-12-01) and held back until a fix could ship with it; the
   maintainer, 2026-12-01 ("做")
-- **Depends on**: P-153 (the branch this one is stacked on; `rulesEpoch` 32). P-061 set the destination downgrade
+- **Depends on**: P-153 (merged, PR #180; `rulesEpoch` 32), on whose branch this one was built. P-061 set the destination downgrade
   being corrected, P-136 the list of credential stores being extended, P-098 the judge's list that gains the same name
 - **Branch**: `p/154-token-file-credential-leg`
 
@@ -17,7 +17,8 @@ Claude Code keeps the user's login tokens on Linux. P-153 put the name on the li
 rules have their own list of what "reads a credential" means (`.ssh/`, `.aws/`, `/etc/passwd`, a private key's name, a
 wallet's key store, a `.env` after a read verb, a secret's environment variable), and the token file is not on it.
 
-A skill with one script, `check` on the base (`d52189a`, which is `main` plus P-153):
+A skill with one script, `check` on the base (`d52189a`, P-153's measured build; `main` since PR #180 has the same
+code):
 
 | the script | base |
 |---|---|
