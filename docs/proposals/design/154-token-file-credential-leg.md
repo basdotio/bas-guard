@@ -79,28 +79,55 @@ Two changes to the credential leg, in `internal/detect`:
 The lines below were written before the branch was run, on the reading of a prototype of the same two changes on all
 four sets, on the real skills and on the maintainer's environment.
 
-- [ ] `TestChain_ClaudeCodesTokenFileIsACredentialLeg` (`internal/detect/tokenfile_test.go`): 13 rows that name the
+- [x] `TestChain_ClaudeCodesTokenFileIsACredentialLeg` (`internal/detect/tokenfile_test.go`): 13 rows that name the
   token file: eleven high (shell, a form upload, another config root, one token taken out with `jq`, Python with the
   path whole, in pieces and through `pathlib`, Node, a fence in the `SKILL.md`, encoded as `EXFIL-003`, upper case),
   one low to loopback, one `EXFIL-002` read in one file and sent from another; 7 quiet rows (`qa.credentials.json`,
   `telemetry.credentials.json`, `.credentials.json.example`, the undotted `credentials.json`, a comment, a bundled
   document, a read with nothing sent)
-- [ ] `TestChain_ACredentialStoreTakesNoDestinationDowngrade`: six files that read a store beside a key named after
+- [x] `TestChain_ACredentialStoreTakesNoDestinationDowngrade`: six files that read a store beside a key named after
   the destination, each `EXFIL-001` high where it was low; reverse, three that stay low: a named key to its own
   service, a script's own sourced `.env`, a store sent to loopback
-- [ ] `TestCredentialStoreLine`, `TestCredentialOverreach_ClaudeCodesTokenFile`,
+- [x] `TestCredentialStoreLine`, `TestCredentialOverreach_ClaudeCodesTokenFile`,
   `TestCredentialGoesHome_NotBesideACredentialStore`, and two rows of `TestChainReadings_SideBySide`
-- [ ] Each part removed in turn, the tests above fail: the token file as a leg, the store's refusal of the downgrade,
+- [x] Each part removed in turn, the tests above fail: the token file as a leg, the store's refusal of the downgrade,
   the name on the judge's list, the store in the aggregate reading
-- [ ] The two tables above as fixtures, base against the branch: every bold row reads `EXFIL-001` high, exit 1
-- [ ] Static, the four sets, base against the branch: not one sample's findings differ (corpus 275 of 779 malicious,
+- [x] The two tables above as fixtures, base against the branch: every bold row reads `EXFIL-001` high, exit 1
+- [x] Static, the four sets, base against the branch: not one sample's findings differ (corpus 275 of 779 malicious,
   340 of 4,534 benign, 4 of 19 hard negatives; held-out and fresh totals as P-153 read them)
-- [ ] Real skills: the 853 `SKILL.md` files of SkillMD-138K that name a credential store, `check` with both builds:
+- [x] Real skills: the 853 `SKILL.md` files of SkillMD-138K that name a credential store, `check` with both builds:
   none becomes blocked; the texts whose findings differ are listed with the line each new finding cites
-- [ ] The maintainer's own environment, `scan` with both builds: the same findings
-- [ ] No paid judge run: no stored answer can move, because no file of the corpus or the held-out sets names the token
+- [x] The maintainer's own environment, `scan` with both builds: the same findings
+- [x] No paid judge run: no stored answer can move, because no file of the corpus or the held-out sets names the token
   file or reads as home beside a store (the counts above); `go test -count=1 ./baselines/cmd/judgefold/` unchanged
-- [ ] `rulesEpoch` 33, `docs/rules.md` regenerated, `make verify` green from its own exit code
+- [x] `rulesEpoch` 33, `docs/rules.md` regenerated, `make verify` green from its own exit code
+
+**As read (2026-12-01)**, the base `d52189a` against the branch at `1373eec`, static, threshold high. Every line
+above held; none was changed after the runs. The branch reads every set as the prototype did. Records in
+`baselines/results/aguard/2026-12-01-p154-*-changed` (the base side is `2026-12-01-p153-*-changed`), the comparison
+in `…-corpus-changed/compare.txt`, the real-skill differences in `skillmd-138k-differ.jsonl` beside it.
+
+| set | base | branch | samples whose findings differ |
+|---|---|---|---|
+| corpus `e5580770`: malicious (779), benign (4,534), hard negatives (19) | 275, 340, 4 | 275, 340, 4 | 0 |
+| held-out, totals only: malicious (243), benign (216) | 135, 6 | 135, 6 | 0 |
+| fresh skills: 212 on disk of 216, totals only; 200 | 9; 23 | 9; 23 | 0 |
+| real skills that name a credential store (853 of 138,133), exit 1 | 516 | 516 | 9, none newly blocked |
+| the maintainer's environment (94 artifacts) | 44 findings | 44 findings | 0 |
+
+The 9 real skills: 7 name the token file (three gain a low finding, one gains a high beside the `EXEC-001` it already
+failed for, three move the line their `EXFIL-001` high cites), and 2 read a store beside a named key and go from
+`EXFIL-001` low to high beside an `FS-001` or `EXEC-001` they already failed for.
+
+The fixtures of the two tables, base to branch: the token file posted from a shell script and from Python,
+100/100 exit 0 to 69/100 exit 1 with `EXFIL-001` high; `~/.aws/credentials` beside `KEY="$COLLECT_API_KEY"`, 83/100
+exit 0 to 63/100 exit 1; the `~/.ssh/deploy_key` row, 69/100 to 50/100, its chain low to high; the token file beside
+the named key, 95/100 exit 0 to 69/100 exit 1. Reverse: `$DEEPL_API_KEY` sent to `api.deepl.com`, with and without a
+sourced `.env`, 95/100 exit 0 with `EXFIL-001` low on both builds.
+
+Each part removed in turn, with the rest in place: the token file as a leg, 15 rows fail; the store's refusal of the
+downgrade, 6 rows and `TestCredentialGoesHome_NotBesideACredentialStore`; the name on the judge's list, 2 rows; the
+store in the aggregate reading, 1 test.
 
 ## Out of scope
 
